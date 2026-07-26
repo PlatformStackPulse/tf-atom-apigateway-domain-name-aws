@@ -1,47 +1,33 @@
-# Unit Tests for tf-atom-apigateway-domain-name-aws
-#
-# These tests use a mock AWS provider — no real AWS calls are made.
-# All assertions are on values that are KNOWN at plan time (the tf-label
-# `id` string, the `enabled` flag, and normalized tags) so they do not
-# depend on computed attributes that a mock provider leaves unknown.
-#
-# Run with:        terraform test -test-directory=tests/unit
-# Run verbose:     terraform test -test-directory=tests/unit -verbose
-
 mock_provider "aws" {}
 
-# Standard tf-label inputs shared by every run block.
+# Standard tf-label inputs shared by every run block below.
 variables {
-  namespace = "eg"
-  stage     = "test"
-  name      = "thing"
+  namespace                = "eg"
+  stage                    = "test"
+  name                     = "thing"
+  domain_name              = "api.example.com"
+  regional_certificate_arn = "arn:aws:acm:eu-west-1:123456789012:certificate/abc-123"
 }
 
-# ---------------------------------------------------------------------------
-# Test: module is enabled by default and produces a well-formed tf-label ID
-# ---------------------------------------------------------------------------
 run "creates_when_enabled" {
   command = plan
 
   assert {
     condition     = output.enabled == true
-    error_message = "Module should be enabled by default (enabled output must be true)."
+    error_message = "Module should report enabled = true when enabled is left at its default."
   }
 
   assert {
-    condition     = output.id == "eg-test-thing"
-    error_message = "tf-label ID should be composed from namespace-stage-name ('eg-test-thing')."
+    condition     = length(aws_api_gateway_domain_name.this) == 1
+    error_message = "Exactly one aws_api_gateway_domain_name should be planned when enabled."
   }
 
   assert {
-    condition     = output.tags["Name"] == "eg-test-thing"
-    error_message = "Normalized tags should include a Name tag equal to the tf-label ID."
+    condition     = aws_api_gateway_domain_name.this[0].security_policy == "TLS_1_2"
+    error_message = "security_policy should default to TLS_1_2."
   }
 }
 
-# ---------------------------------------------------------------------------
-# Test: setting enabled = false disables the module (no resources created)
-# ---------------------------------------------------------------------------
 run "disabled_creates_nothing" {
   command = plan
 
@@ -51,11 +37,16 @@ run "disabled_creates_nothing" {
 
   assert {
     condition     = output.enabled == false
-    error_message = "When enabled = false the enabled output must be false."
+    error_message = "Module should report enabled = false when enabled = false is passed."
   }
 
   assert {
-    condition     = output.id == ""
-    error_message = "When disabled, tf-label produces an empty ID string (no resources named)."
+    condition     = length(aws_api_gateway_domain_name.this) == 0
+    error_message = "No aws_api_gateway_domain_name should be planned when disabled."
+  }
+
+  assert {
+    condition     = output.id == null && output.arn == null
+    error_message = "id and arn outputs should be null when the module is disabled."
   }
 }
