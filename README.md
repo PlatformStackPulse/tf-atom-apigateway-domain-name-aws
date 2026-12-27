@@ -85,7 +85,7 @@ See [TEMPLATE_GUIDE.md](TEMPLATE_GUIDE.md) for detailed instructions.
 
 ```hcl
 module "apigateway_domain_name" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-domain-name-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-domain-name-aws.git?ref=v1.1.0"
 
   # Required tf-label naming inputs
   namespace = "eg"
@@ -107,7 +107,7 @@ To disable the module (create no resources) set `enabled = false`:
 
 ```hcl
 module "apigateway_domain_name" {
-  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-domain-name-aws.git?ref=v1.0.0"
+  source = "git::https://github.com/PlatformStackPulse/tf-atom-apigateway-domain-name-aws.git?ref=v1.1.0"
 
   enabled   = false
   namespace = "eg"
